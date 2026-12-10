@@ -33,15 +33,15 @@
           <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
         </div>
         <div>
-          <h1 class="text-xl font-bold text-slate-900">SPAK Bahagian</h1>
-          <p class="text-xs text-slate-500">Sistem Pengurusan Aktiviti & Kos</p>
+          <h1 class="text-xl font-bold text-slate-900">SPAK BPKR</h1>
+          <p class="text-xs text-slate-500">Sistem Pengurusan Aktiviti & Kos Bahagian</p>
         </div>
       </div>
 
       <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Username</label>
-          <input type="text" id="loginUsername" required placeholder="Contoh: admin"
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Username / Emel</label>
+          <input type="text" id="loginUsername" required placeholder="nama@esyariah.gov.my"
             class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm" />
         </div>
         <div>
@@ -68,7 +68,7 @@
           <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
         </div>
         <div>
-          <div class="font-bold text-white leading-tight">SPAK</div>
+          <div class="font-bold text-white leading-tight">SPAK BPKR</div>
           <div class="text-[11px] text-slate-400">Dashboard Bahagian</div>
         </div>
       </div>
@@ -90,10 +90,10 @@
 
       <div class="p-4 border-t border-slate-800">
         <div class="flex items-center gap-3 mb-3">
-          <div class="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-white" id="userAvatar">U</div>
+          <div class="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-white shrink-0" id="userAvatar">U</div>
           <div class="overflow-hidden">
             <div id="userNameDisplay" class="text-sm font-semibold text-white truncate">Pengguna</div>
-            <div id="userRoleDisplay" class="text-xs text-indigo-400 capitalize">User</div>
+            <div id="userRoleDisplay" class="text-xs text-indigo-400 truncate">User</div>
           </div>
         </div>
         <button onclick="logout()"
@@ -110,7 +110,7 @@
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
         <div>
           <h2 id="pageTitle" class="text-2xl font-bold text-slate-900">Dashboard Utama</h2>
-          <p class="text-sm text-slate-500">Pantau pelaksanaan aktiviti, kos penganjuran & jadual bahagian</p>
+          <p id="pageSubtitle" class="text-sm text-slate-500">Pantau pelaksanaan aktiviti, kos penganjuran & jadual bahagian</p>
         </div>
 
         <div id="globalFilters" class="flex flex-wrap items-center gap-2">
@@ -289,7 +289,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Seksyen *</label>
-            <input type="text" id="actSection" required placeholder="Contoh: Seksyen Operasi" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+            <input type="text" id="actSection" required placeholder="Contoh: Rayuan" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Status *</label>
@@ -360,7 +360,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Seksyen *</label>
-            <input type="text" id="usrSection" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+            <input type="text" id="usrSection" required placeholder="cth: Rayuan / ALL" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Peranan *</label>
@@ -387,6 +387,14 @@
     let users = [];
     let costChartInstance = null;
     let statusChartInstance = null;
+
+    // --- ACCESS CONTROL HELPER ---
+    function isFullAccess() {
+      if (!currentUser) return false;
+      const role = String(currentUser.role || "").trim().toLowerCase();
+      const sec = String(currentUser.section || "").trim().toUpperCase();
+      return role === "superadmin" || sec === "ALL";
+    }
 
     // --- API HELPER ---
     async function callAPI(action, payload = {}, loadingMsg = "Memproses data...") {
@@ -464,17 +472,23 @@
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appScreen").classList.remove("hidden");
 
+      const userSec = currentUser.section || "";
       document.getElementById("userNameDisplay").textContent = currentUser.name;
-      document.getElementById("userRoleDisplay").textContent = currentUser.role;
+      document.getElementById("userRoleDisplay").textContent = isFullAccess()
+        ? `${currentUser.role} (Semua Seksyen)`
+        : `Seksyen ${userSec}`;
       document.getElementById("userAvatar").textContent = (currentUser.name || "U").charAt(0).toUpperCase();
 
       const navUsers = document.getElementById("nav-users");
-      if (currentUser.role === "superadmin") navUsers.classList.remove("hidden");
-      else navUsers.classList.add("hidden");
+      if (String(currentUser.role || "").trim().toLowerCase() === "superadmin") {
+        navUsers.classList.remove("hidden");
+      } else {
+        navUsers.classList.add("hidden");
+      }
 
       switchTab("dashboard");
       await loadActivities();
-      if (currentUser.role === "superadmin") await loadUsers();
+      if (String(currentUser.role || "").trim().toLowerCase() === "superadmin") await loadUsers();
       lucide.createIcons();
     }
 
@@ -488,7 +502,12 @@
           btn.classList.toggle("hover:bg-slate-800", t !== tab);
         }
       });
-      const titles = { dashboard: "Dashboard Utama", activities: "Senarai Aktiviti Bahagian", users: "Pengurusan Pengguna" };
+      const secTag = isFullAccess() ? "Bahagian" : `Seksyen ${currentUser.section}`;
+      const titles = {
+        dashboard: `Dashboard Utama — ${secTag}`,
+        activities: `Senarai Aktiviti — ${secTag}`,
+        users: "Pengurusan Pengguna"
+      };
       document.getElementById("pageTitle").textContent = titles[tab];
       document.getElementById("globalFilters").classList.toggle("hidden", tab === "users");
     }
@@ -499,6 +518,7 @@
         const data = await callAPI("getActivities", {}, "Memuat turun senarai aktiviti...");
         activities = data.map(a => ({
           ...a,
+          section: String(a.section || "").trim(),
           start_date: formatDateYMD(a.start_date),
           end_date: formatDateYMD(a.end_date),
           cost: Number(a.cost || 0)
@@ -525,11 +545,27 @@
       const curSec = secSel.value;
       const curYr = yrSel.value;
 
-      const sections = [...new Set(activities.map(a => a.section).filter(Boolean))].sort();
-      secSel.innerHTML = `<option value="ALL">Semua Seksyen</option>` + sections.map(s => `<option value="${s}">${s}</option>`).join("");
-      if (sections.includes(curSec)) secSel.value = curSec;
+      if (!isFullAccess()) {
+        // Kunci filter kepada seksyen user sahaja
+        const userSec = String(currentUser.section || "").trim();
+        secSel.innerHTML = `<option value="${userSec}">Seksyen: ${userSec}</option>`;
+        secSel.value = userSec;
+        secSel.disabled = true;
+        secSel.classList.add("bg-slate-100", "text-slate-600", "cursor-not-allowed");
+      } else {
+        secSel.disabled = false;
+        secSel.classList.remove("bg-slate-100", "text-slate-600", "cursor-not-allowed");
+        const sections = [...new Set(activities.map(a => a.section).filter(Boolean))].sort();
+        secSel.innerHTML = `<option value="ALL">Semua Seksyen</option>` + sections.map(s => `<option value="${s}">${s}</option>`).join("");
+        if (sections.includes(curSec)) secSel.value = curSec;
+      }
 
-      const years = [...new Set(activities.map(a => (a.start_date || "").slice(0, 4)).filter(Boolean))].sort().reverse();
+      // Tahun ditapis daripada aktiviti yang user boleh akses sahaja
+      const accessibleActs = isFullAccess()
+        ? activities
+        : activities.filter(a => a.section.toLowerCase() === String(currentUser.section || "").trim().toLowerCase());
+
+      const years = [...new Set(accessibleActs.map(a => (a.start_date || "").slice(0, 4)).filter(Boolean))].sort().reverse();
       yrSel.innerHTML = `<option value="ALL">Semua Tahun</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
       if (years.includes(curYr)) yrSel.value = curYr;
     }
@@ -541,7 +577,13 @@
       const q = (document.getElementById("searchActivity")?.value || "").toLowerCase();
 
       return activities.filter(a => {
-        if (sec !== "ALL" && a.section !== sec) return false;
+        if (!isFullAccess()) {
+          const userSec = String(currentUser.section || "").trim().toLowerCase();
+          if (String(a.section || "").trim().toLowerCase() !== userSec) return false;
+        } else if (sec !== "ALL") {
+          if (String(a.section || "").trim().toLowerCase() !== sec.trim().toLowerCase()) return false;
+        }
+
         if (yr !== "ALL" && !(a.start_date || "").startsWith(yr)) return false;
         if (mon !== "ALL" && (a.start_date || "").slice(5, 7) !== mon) return false;
         if (q && !`${a.title} ${a.section} ${a.pic} ${a.location}`.toLowerCase().includes(q)) return false;
@@ -568,15 +610,15 @@
 
       // Dashboard Summary Table
       const dashBody = document.getElementById("dashboardTableBody");
-      dashBody.innerHTML = list.length ? list.slice(0, 8).map(a => `
+      dashBody.innerHTML = list.length ? list.slice(0, 10).map(a => `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 font-medium text-slate-900">${a.title}</td>
-          <td class="px-4 py-3 text-slate-600">${a.section}</td>
-          <td class="px-4 py-3 text-slate-600">${a.start_date}</td>
-          <td class="px-4 py-3 font-medium">${formatRM(a.cost)}</td>
+          <td class="px-4 py-3 text-slate-600">${a.section || "-"}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${a.start_date || "-"}</td>
+          <td class="px-4 py-3 font-medium whitespace-nowrap">${formatRM(a.cost)}</td>
           <td class="px-4 py-3">${statusBadge(a.status)}</td>
         </tr>
-      `).join("") : `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tiada aktiviti direkodkan untuk penapis ini.</td></tr>`;
+      `).join("") : `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tiada aktiviti direkodkan untuk seksyen/penapis ini.</td></tr>`;
 
       // Full Activities Table
       const actBody = document.getElementById("activitiesTableBody");
@@ -587,14 +629,14 @@
             <div class="text-xs text-slate-500">${a.location || "-"}</div>
           </td>
           <td class="px-4 py-3">
-            <div class="text-slate-800">${a.section}</div>
+            <div class="text-slate-800">${a.section || "-"}</div>
             <div class="text-xs text-slate-500">PIC: ${a.pic || "-"}</div>
           </td>
-          <td class="px-4 py-3 text-xs text-slate-600">
-            <div>Mula: ${a.start_date}</div>
-            <div>Tamat: ${a.end_date}</div>
+          <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
+            <div>Mula: ${a.start_date || "-"}</div>
+            <div>Tamat: ${a.end_date || "-"}</div>
           </td>
-          <td class="px-4 py-3 font-semibold text-slate-800">${formatRM(a.cost)}</td>
+          <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${formatRM(a.cost)}</td>
           <td class="px-4 py-3">${statusBadge(a.status)}</td>
           <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
             <button onclick="openActivityModal('${a.id}')" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg" title="Kemaskini">
@@ -611,8 +653,15 @@
     }
 
     function statusBadge(status) {
-      const isDone = status === "Telah Dilaksanakan";
-      return `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${isDone ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}">${status}</span>`;
+      const text = String(status || "").trim() || "Belum Dikemaskini";
+      const isDone = text === "Telah Dilaksanakan";
+      const isUpcoming = text === "Akan Dilaksanakan";
+      const colorClass = isDone
+        ? "bg-emerald-100 text-emerald-700"
+        : isUpcoming
+          ? "bg-amber-100 text-amber-700"
+          : "bg-slate-100 text-slate-600";
+      return `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${colorClass}">${text}</span>`;
     }
 
     function renderCharts(list, done, upcoming) {
@@ -649,13 +698,15 @@
       document.getElementById("actId").value = "";
       document.getElementById("activityModalTitle").textContent = id ? "Kemaskini Aktiviti" : "Tambah Aktiviti Baru";
 
+      const secInput = document.getElementById("actSection");
+
       if (id) {
         const a = activities.find(x => String(x.id) === String(id));
         if (a) {
           document.getElementById("actId").value = a.id;
           document.getElementById("actTitle").value = a.title;
-          document.getElementById("actSection").value = a.section;
-          document.getElementById("actStatus").value = a.status;
+          secInput.value = a.section;
+          document.getElementById("actStatus").value = a.status || "Akan Dilaksanakan";
           document.getElementById("actStart").value = a.start_date;
           document.getElementById("actEnd").value = a.end_date;
           document.getElementById("actCost").value = a.cost;
@@ -664,8 +715,18 @@
           document.getElementById("actDesc").value = a.description;
         }
       } else {
-        document.getElementById("actSection").value = currentUser.section || "";
+        secInput.value = isFullAccess() ? "" : (currentUser.section || "");
         document.getElementById("actPic").value = currentUser.name || "";
+      }
+
+      // Kunci medan Seksyen bagi user biasa
+      if (!isFullAccess()) {
+        secInput.value = currentUser.section || "";
+        secInput.readOnly = true;
+        secInput.classList.add("bg-slate-100", "text-slate-600", "cursor-not-allowed");
+      } else {
+        secInput.readOnly = false;
+        secInput.classList.remove("bg-slate-100", "text-slate-600", "cursor-not-allowed");
       }
 
       const m = document.getElementById("activityModal");
@@ -682,10 +743,14 @@
     document.getElementById("activityForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("actId").value;
+      const sectionVal = isFullAccess()
+        ? document.getElementById("actSection").value.trim()
+        : String(currentUser.section || "").trim();
+
       const data = {
         id,
         title: document.getElementById("actTitle").value.trim(),
-        section: document.getElementById("actSection").value.trim(),
+        section: sectionVal,
         status: document.getElementById("actStatus").value,
         start_date: document.getElementById("actStart").value,
         end_date: document.getElementById("actEnd").value,
@@ -738,7 +803,7 @@
         esc(toGCalDate(a.start_date)),
         esc(toGCalDate(a.end_date || a.start_date)),
         "True",
-        esc(`Status: ${a.status} | Kos: ${formatRM(a.cost)} | PIC: ${a.pic || "-"} | ${a.description || ""}`),
+        esc(`Status: ${a.status || "-"} | Kos: ${formatRM(a.cost)} | PIC: ${a.pic || "-"} | ${a.description || ""}`),
         esc(a.location)
       ].join(","));
 
@@ -747,7 +812,8 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `aktiviti_bahagian_${new Date().toISOString().slice(0,10)}.csv`;
+      const fileTag = isFullAccess() ? "bahagian" : String(currentUser.section || "").toLowerCase();
+      a.download = `aktiviti_${fileTag}_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("Fail CSV Google Calendar berjaya dimuat turun!");
