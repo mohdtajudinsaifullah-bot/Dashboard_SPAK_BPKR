@@ -45,9 +45,20 @@
             class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Kata Laluan</label>
-          <input type="password" id="loginPassword" required placeholder="••••••••"
-            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm" />
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-600 uppercase">Kata Laluan</label>
+            <button type="button" onclick="openForgotModal()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
+              Lupa Kata Laluan?
+            </button>
+          </div>
+          <div class="relative">
+            <input type="password" id="loginPassword" required placeholder="••••••••"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm" />
+            <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" title="Lihat / Sembunyi Kata Laluan"
+              class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
         <button type="submit"
           class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
@@ -55,6 +66,73 @@
         </button>
       </form>
       <p class="text-xs text-center text-slate-400 mt-6">Data disambung terus ke Google Sheets Bahagian</p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LUPA KATA LALUAN ==================== -->
+  <div id="forgotModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">Tetapkan Semula Kata Laluan</h3>
+        </div>
+        <button onclick="closeForgotModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="forgotForm" class="p-5 space-y-4">
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Masukkan emel berdaftar dan seksyen anda untuk pengesahan, kemudian tetapkan kata laluan baru.
+        </p>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Username / Emel Berdaftar *</label>
+          <input type="text" id="fpUsername" required placeholder="nama@esyariah.gov.my"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Seksyen *</label>
+          <input type="text" id="fpSection" required placeholder="Contoh: Rayuan / Sulh / Keurusetiaan / Rekod"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Kata Laluan Baru *</label>
+          <div class="relative">
+            <input type="password" id="fpNewPassword" required minlength="4" placeholder="Masukkan kata laluan baru"
+              class="w-full pl-3 pr-10 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            <button type="button" onclick="togglePasswordVisibility('fpNewPassword', this)" title="Lihat / Sembunyi Kata Laluan"
+              class="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-600">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Klik ikon mata di kanan untuk semak kata laluan sebelum simpan.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Sahkan Kata Laluan Baru *</label>
+          <div class="relative">
+            <input type="password" id="fpConfirmPassword" required minlength="4" placeholder="Ulang kata laluan baru"
+              class="w-full pl-3 pr-10 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            <button type="button" onclick="togglePasswordVisibility('fpConfirmPassword', this)" title="Lihat / Sembunyi Kata Laluan"
+              class="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-600">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeForgotModal()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i> Simpan Kata Laluan Baru
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -244,7 +322,7 @@
       <!-- ==================== TAB 3: USERS (SUPERADMIN) ==================== -->
       <section id="tab-users" class="hidden space-y-4">
         <div class="flex justify-between items-center">
-          <p class="text-sm text-slate-600">Hanya Superadmin boleh mendaftar dan memadam akaun pengguna sistem.</p>
+          <p class="text-sm text-slate-600">Hanya Superadmin boleh mendaftar, mengemaskini dan memadam akaun pengguna sistem.</p>
           <button onclick="openUserModal()"
             class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg shadow-xs flex items-center gap-2">
             <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar Pengguna Baru
@@ -335,44 +413,58 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: TAMBAH USER ==================== -->
+  <!-- ==================== MODAL: TAMBAH / EDIT USER ==================== -->
   <div id="userModal" class="fixed inset-0 bg-slate-900/50 z-40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-md">
       <div class="p-5 border-b border-slate-200 flex justify-between items-center">
-        <h3 class="text-lg font-bold text-slate-900">Daftar Pengguna Baru</h3>
+        <h3 id="userModalTitle" class="text-lg font-bold text-slate-900">Daftar Pengguna Baru</h3>
         <button onclick="closeUserModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="userForm" class="p-5 space-y-3">
+        <input type="hidden" id="usrId" />
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nama Penuh *</label>
           <input type="text" id="usrName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Username *</label>
-            <input type="text" id="usrUsername" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Kata Laluan *</label>
-            <input type="password" id="usrPassword" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-          </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Username / Emel *</label>
+          <input type="text" id="usrUsername" required placeholder="nama@esyariah.gov.my" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label id="usrPasswordLabel" class="block text-xs font-semibold text-slate-600 uppercase mb-1">Kata Laluan *</label>
+          <div class="relative">
+            <input type="password" id="usrPassword" required placeholder="••••••••"
+              class="w-full pl-3 pr-10 py-2 border border-slate-300 rounded-lg text-sm" />
+            <button type="button" onclick="togglePasswordVisibility('usrPassword', this)" title="Lihat / Sembunyi Kata Laluan"
+              class="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-600">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="usrPasswordHint" class="hidden text-[11px] text-slate-400 mt-1">Biarkan kosong jika tidak mahu menukar kata laluan pengguna ini.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Seksyen *</label>
-            <input type="text" id="usrSection" required placeholder="cth: Rayuan / ALL" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+            <input type="text" id="usrSection" required placeholder="cth: Rayuan" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Peranan *</label>
-            <select id="usrRole" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-              <option value="user">User Biasa</option>
-              <option value="superadmin">Superadmin</option>
+            <select id="usrRole" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-sm">
+              <option value="user">user</option>
+              <option value="superadmin">superadmin</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Status *</label>
+            <select id="usrStatus" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-sm">
+              <option value="Aktif">Aktif</option>
+              <option value="Tidak Aktif">Tidak Aktif</option>
             </select>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-3">
           <button type="button" onclick="closeUserModal()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
-          <button type="submit" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg">Daftar</button>
+          <button type="submit" id="userSubmitBtn" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg">Daftar</button>
         </div>
       </form>
     </div>
@@ -387,6 +479,24 @@
     let users = [];
     let costChartInstance = null;
     let statusChartInstance = null;
+
+    // --- TOGGLE SHOW/HIDE PASSWORD ---
+    function togglePasswordVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      btnEl.innerHTML = `<i data-lucide="${isHidden ? "eye-off" : "eye"}" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    }
+
+    function resetPasswordField(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = "password";
+      const btn = input.parentElement?.querySelector("button");
+      if (btn) btn.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i>`;
+    }
 
     // --- ACCESS CONTROL HELPER ---
     function isFullAccess() {
@@ -426,10 +536,9 @@
       t.textContent = msg;
       t.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white ${type === "error" ? "bg-rose-600" : "bg-emerald-600"}`;
       t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 3200);
+      setTimeout(() => t.classList.add("hidden"), 3500);
     }
 
-    // Format dalaman YYYY-MM-DD (untuk input date, penapis & eksport)
     function formatDateYMD(val) {
       if (!val) return "";
       if (/^\d{4}-\d{2}-\d{2}$/.test(String(val))) return String(val);
@@ -441,7 +550,6 @@
       return `${y}-${m}-${day}`;
     }
 
-    // Format paparan DD/MM/YYYY untuk jadual
     function formatDateDMY(val) {
       if (!val) return "-";
       const clean = formatDateYMD(val);
@@ -453,7 +561,7 @@
       return "RM " + Number(val || 0).toLocaleString("ms-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // --- AUTH ---
+    // --- AUTH & FORGOT PASSWORD ---
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const username = document.getElementById("loginUsername").value.trim();
@@ -469,12 +577,54 @@
       }
     });
 
+    function openForgotModal() {
+      document.getElementById("forgotForm").reset();
+      resetPasswordField("fpNewPassword");
+      resetPasswordField("fpConfirmPassword");
+      const prefillEmail = document.getElementById("loginUsername").value.trim();
+      if (prefillEmail) document.getElementById("fpUsername").value = prefillEmail;
+      const m = document.getElementById("forgotModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeForgotModal() {
+      const m = document.getElementById("forgotModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    document.getElementById("forgotForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("fpUsername").value.trim();
+      const section = document.getElementById("fpSection").value.trim();
+      const newPassword = document.getElementById("fpNewPassword").value;
+      const confirmPassword = document.getElementById("fpConfirmPassword").value;
+
+      if (newPassword !== confirmPassword) {
+        return showToast("Kata laluan baru dan pengesahan tidak sepadan!", "error");
+      }
+
+      try {
+        const res = await callAPI("resetPassword", { username, section, newPassword }, "Mengemaskini kata laluan...");
+        closeForgotModal();
+        document.getElementById("loginUsername").value = username;
+        document.getElementById("loginPassword").value = "";
+        showToast(`Kata laluan untuk ${res.name || username} berjaya dikemaskini! Sila log masuk.`);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
     function logout() {
       localStorage.removeItem("spak_user");
       currentUser = null;
       document.getElementById("appScreen").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
       document.getElementById("loginForm").reset();
+      resetPasswordField("loginPassword");
+      lucide.createIcons();
     }
 
     async function initApp() {
@@ -602,7 +752,6 @@
     function renderAll() {
       const list = getFilteredActivities();
 
-      // KPIs
       const done = list.filter(a => a.status === "Telah Dilaksanakan").length;
       const upcoming = list.filter(a => a.status !== "Telah Dilaksanakan").length;
       const totalCost = list.reduce((sum, a) => sum + Number(a.cost || 0), 0);
@@ -612,10 +761,8 @@
       document.getElementById("kpiUpcoming").textContent = upcoming;
       document.getElementById("kpiCost").textContent = formatRM(totalCost);
 
-      // Charts
       renderCharts(list, done, upcoming);
 
-      // Dashboard Summary Table (Format DD/MM/YYYY)
       const dashBody = document.getElementById("dashboardTableBody");
       dashBody.innerHTML = list.length ? list.slice(0, 10).map(a => `
         <tr class="hover:bg-slate-50">
@@ -627,7 +774,6 @@
         </tr>
       `).join("") : `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tiada aktiviti direkodkan untuk seksyen/penapis ini.</td></tr>`;
 
-      // Full Activities Table (Format DD/MM/YYYY)
       const actBody = document.getElementById("activitiesTableBody");
       actBody.innerHTML = list.length ? list.map(a => `
         <tr class="hover:bg-slate-50">
@@ -825,33 +971,79 @@
       showToast("Fail CSV Google Calendar berjaya dimuat turun!");
     }
 
-    // --- PENGURUSAN PENGGUNA (SUPERADMIN) ---
+    // --- PENGURUSAN PENGGUNA (SUPERADMIN: TAMBAH, KEMASKINI, PADAM) ---
     function renderUsers() {
       const tbody = document.getElementById("usersTableBody");
-      tbody.innerHTML = users.map(u => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-4 py-3 font-medium text-slate-900">${u.name}</td>
-          <td class="px-4 py-3 text-slate-600">${u.username}</td>
-          <td class="px-4 py-3 text-slate-600">${u.section}</td>
-          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs font-semibold ${u.role === "superadmin" ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-700"}">${u.role}</span></td>
-          <td class="px-4 py-3 text-emerald-600 font-medium">${u.status}</td>
-          <td class="px-4 py-3 text-right">
-            ${u.username !== currentUser.username ? `
-              <button onclick="deleteUser('${u.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Padam Pengguna">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
+      tbody.innerHTML = users.map(u => {
+        const isAktif = String(u.status || "").trim().toLowerCase() === "aktif";
+        const isSelf = String(u.username).trim().toLowerCase() === String(currentUser.username).trim().toLowerCase();
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-medium text-slate-900">
+              ${u.name}
+              ${isSelf ? `<span class="ml-1.5 px-2 py-0.5 text-[10px] font-semibold bg-indigo-50 text-indigo-600 rounded-full">Anda</span>` : ""}
+            </td>
+            <td class="px-4 py-3 text-slate-600">${u.username}</td>
+            <td class="px-4 py-3 text-slate-600">${u.section}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs font-semibold ${u.role === "superadmin" ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-700"}">${u.role}</span></td>
+            <td class="px-4 py-3 font-medium ${isAktif ? "text-emerald-600" : "text-rose-500"}">${u.status}</td>
+            <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+              <button onclick="openUserModal('${u.id}')" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg" title="Kemaskini Pengguna">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
-            ` : `<span class="text-xs text-slate-400">Akaun Anda</span>`}
-          </td>
-        </tr>
-      `).join("");
+              ${!isSelf ? `
+                <button onclick="deleteUser('${u.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Padam Pengguna">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("");
       lucide.createIcons();
     }
 
-    function openUserModal() {
+    function openUserModal(id = null) {
       document.getElementById("userForm").reset();
+      document.getElementById("usrId").value = "";
+      resetPasswordField("usrPassword");
+
+      const passInput = document.getElementById("usrPassword");
+      const passLabel = document.getElementById("usrPasswordLabel");
+      const passHint = document.getElementById("usrPasswordHint");
+
+      if (id) {
+        const u = users.find(x => String(x.id) === String(id));
+        if (u) {
+          document.getElementById("userModalTitle").textContent = "Kemaskini Pengguna";
+          document.getElementById("userSubmitBtn").textContent = "Simpan Perubahan";
+          document.getElementById("usrId").value = u.id;
+          document.getElementById("usrName").value = u.name;
+          document.getElementById("usrUsername").value = u.username;
+          document.getElementById("usrSection").value = u.section;
+          document.getElementById("usrRole").value = u.role || "user";
+          document.getElementById("usrStatus").value = u.status || "Aktif";
+
+          passInput.required = false;
+          passInput.placeholder = "Biarkan kosong jika tidak tukar";
+          passLabel.textContent = "Kata Laluan Baru (Pilihan)";
+          passHint.classList.remove("hidden");
+        }
+      } else {
+        document.getElementById("userModalTitle").textContent = "Daftar Pengguna Baru";
+        document.getElementById("userSubmitBtn").textContent = "Daftar";
+        document.getElementById("usrStatus").value = "Aktif";
+
+        passInput.required = true;
+        passInput.placeholder = "Masukkan kata laluan";
+        passLabel.textContent = "Kata Laluan *";
+        passHint.classList.add("hidden");
+      }
+
       const m = document.getElementById("userModal");
       m.classList.remove("hidden");
       m.classList.add("flex");
+      lucide.createIcons();
     }
 
     function closeUserModal() {
@@ -862,17 +1054,37 @@
 
     document.getElementById("userForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const id = document.getElementById("usrId").value;
+      const passwordVal = document.getElementById("usrPassword").value;
+
       const data = {
+        id,
         name: document.getElementById("usrName").value.trim(),
         username: document.getElementById("usrUsername").value.trim(),
-        password: document.getElementById("usrPassword").value,
         section: document.getElementById("usrSection").value.trim(),
         role: document.getElementById("usrRole").value,
-        status: "Aktif"
+        status: document.getElementById("usrStatus").value
       };
+
+      if (passwordVal.trim() !== "") {
+        data.password = passwordVal;
+      }
+
       try {
-        await callAPI("addUser", { data }, "Mendaftar pengguna baru...");
-        showToast("Pengguna baru berjaya didaftarkan!");
+        if (id) {
+          await callAPI("updateUser", { data }, "Mengemaskini maklumat pengguna...");
+          showToast("Maklumat pengguna berjaya dikemaskini!");
+          // Jika admin kemaskini akaun sendiri, kemaskini paparan sesi semasa
+          if (String(currentUser.id) === String(id)) {
+            currentUser = { ...currentUser, ...data };
+            localStorage.setItem("spak_user", JSON.stringify(currentUser));
+            document.getElementById("userNameDisplay").textContent = currentUser.name;
+            document.getElementById("userAvatar").textContent = (currentUser.name || "U").charAt(0).toUpperCase();
+          }
+        } else {
+          await callAPI("addUser", { data }, "Mendaftar pengguna baru...");
+          showToast("Pengguna baru berjaya didaftarkan!");
+        }
         closeUserModal();
         await loadUsers();
       } catch (err) {
