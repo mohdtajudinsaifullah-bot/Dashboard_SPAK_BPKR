@@ -429,6 +429,7 @@
       setTimeout(() => t.classList.add("hidden"), 3200);
     }
 
+    // Format dalaman YYYY-MM-DD (untuk input date, penapis & eksport)
     function formatDateYMD(val) {
       if (!val) return "";
       if (/^\d{4}-\d{2}-\d{2}$/.test(String(val))) return String(val);
@@ -438,6 +439,14 @@
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
       return `${y}-${m}-${day}`;
+    }
+
+    // Format paparan DD/MM/YYYY untuk jadual
+    function formatDateDMY(val) {
+      if (!val) return "-";
+      const clean = formatDateYMD(val);
+      const [y, m, d] = clean.split("-");
+      return (y && m && d) ? `${d}/${m}/${y}` : clean;
     }
 
     function formatRM(val) {
@@ -546,7 +555,6 @@
       const curYr = yrSel.value;
 
       if (!isFullAccess()) {
-        // Kunci filter kepada seksyen user sahaja
         const userSec = String(currentUser.section || "").trim();
         secSel.innerHTML = `<option value="${userSec}">Seksyen: ${userSec}</option>`;
         secSel.value = userSec;
@@ -560,7 +568,6 @@
         if (sections.includes(curSec)) secSel.value = curSec;
       }
 
-      // Tahun ditapis daripada aktiviti yang user boleh akses sahaja
       const accessibleActs = isFullAccess()
         ? activities
         : activities.filter(a => a.section.toLowerCase() === String(currentUser.section || "").trim().toLowerCase());
@@ -608,19 +615,19 @@
       // Charts
       renderCharts(list, done, upcoming);
 
-      // Dashboard Summary Table
+      // Dashboard Summary Table (Format DD/MM/YYYY)
       const dashBody = document.getElementById("dashboardTableBody");
       dashBody.innerHTML = list.length ? list.slice(0, 10).map(a => `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 font-medium text-slate-900">${a.title}</td>
           <td class="px-4 py-3 text-slate-600">${a.section || "-"}</td>
-          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${a.start_date || "-"}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${formatDateDMY(a.start_date)}</td>
           <td class="px-4 py-3 font-medium whitespace-nowrap">${formatRM(a.cost)}</td>
           <td class="px-4 py-3">${statusBadge(a.status)}</td>
         </tr>
       `).join("") : `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tiada aktiviti direkodkan untuk seksyen/penapis ini.</td></tr>`;
 
-      // Full Activities Table
+      // Full Activities Table (Format DD/MM/YYYY)
       const actBody = document.getElementById("activitiesTableBody");
       actBody.innerHTML = list.length ? list.map(a => `
         <tr class="hover:bg-slate-50">
@@ -633,8 +640,8 @@
             <div class="text-xs text-slate-500">PIC: ${a.pic || "-"}</div>
           </td>
           <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
-            <div>Mula: ${a.start_date || "-"}</div>
-            <div>Tamat: ${a.end_date || "-"}</div>
+            <div>Mula: ${formatDateDMY(a.start_date)}</div>
+            <div>Tamat: ${formatDateDMY(a.end_date)}</div>
           </td>
           <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${formatRM(a.cost)}</td>
           <td class="px-4 py-3">${statusBadge(a.status)}</td>
@@ -719,7 +726,6 @@
         document.getElementById("actPic").value = currentUser.name || "";
       }
 
-      // Kunci medan Seksyen bagi user biasa
       if (!isFullAccess()) {
         secInput.value = currentUser.section || "";
         secInput.readOnly = true;
